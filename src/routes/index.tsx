@@ -787,26 +787,12 @@ function SourcePro() {
                 ) : (
                   <ul className="space-y-2">
                     {history.map((item, idx) => (
-                      <li
+                      <HistoryRow
                         key={`${item}-${idx}`}
-                        className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3 transition hover:border-primary/40"
-                      >
-                        <button
-                          onClick={() => restoreHistory(item)}
-                          className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm"
-                          title="Restore this search"
-                        >
-                          <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                          <span className="truncate font-mono text-xs">{item}</span>
-                        </button>
-                        <button
-                          onClick={() => removeHistory(item)}
-                          aria-label="Remove from history"
-                          className="shrink-0 rounded-md p-1.5 text-muted-foreground opacity-0 transition hover:bg-accent hover:text-destructive group-hover:opacity-100"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" />
-                        </button>
-                      </li>
+                        item={item}
+                        onRestore={() => restoreHistory(item)}
+                        onRemove={() => removeHistory(item)}
+                      />
                     ))}
                   </ul>
                 )}
@@ -1125,6 +1111,56 @@ function FilterGroup({
         })}
       </div>
     </div>
+  );
+}
+
+function HistoryRow({
+  item,
+  onRestore,
+  onRemove,
+}: {
+  item: string;
+  onRestore: () => void;
+  onRemove: () => void;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  const copy = async () => {
+    const ok = await copyText(item);
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1500);
+    }
+  };
+
+  return (
+    <li className="group flex items-center justify-between gap-3 rounded-lg border border-border bg-background p-3 transition hover:border-primary/40">
+      <button
+        onClick={onRestore}
+        className="flex min-w-0 flex-1 items-center gap-2 text-left text-sm"
+        title="Restore this search"
+      >
+        <Clock className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+        <span className="truncate font-mono text-xs">{item}</span>
+      </button>
+      <button
+        onClick={copy}
+        aria-label="Copy this search"
+        title="Copy this search"
+        className={`shrink-0 rounded-md p-1.5 opacity-100 transition hover:bg-accent ${
+          copied ? "text-primary" : "text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+      </button>
+      <button
+        onClick={onRemove}
+        aria-label="Remove from history"
+        className="shrink-0 rounded-md p-1.5 text-muted-foreground opacity-100 transition hover:bg-accent hover:text-destructive sm:opacity-0 sm:group-hover:opacity-100"
+      >
+        <Trash2 className="h-3.5 w-3.5" />
+      </button>
+    </li>
   );
 }
 
