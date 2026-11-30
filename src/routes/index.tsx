@@ -534,7 +534,7 @@ function SourcePro() {
                   Win Talents
                 </span>
               </span>
-              <span className="text-muted-foreground font-light">—</span>
+              <span className="text-muted-foreground font-light">-</span>
               <span className="text-foreground">Talent Sourcing Assistant</span>
             </h1>
             <p className="mt-2 text-muted-foreground">
