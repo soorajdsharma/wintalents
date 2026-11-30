@@ -5,6 +5,8 @@ import sourceProLogo from "@/assets/suraj-profile.jpeg.asset.json";
 import themeToggle from "@/assets/theme-toggle-sun.png.asset.json";
 import platformSupport from "@/assets/platform-support.png.asset.json";
 import { copyText } from "@/lib/clipboard";
+import { convertBooleanMode, type BooleanMode } from "@/lib/boolean-mode";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   Dialog,
   DialogContent,
@@ -305,6 +307,12 @@ function removeSegment(text: string, segment: string): string {
 
 function SourcePro() {
   const [query, setQuery] = useState<string>(DEFAULT_QUERY);
+  const [booleanMode, setBooleanMode] = useState<BooleanMode>("linkedin");
+  const changeBooleanMode = (value: string) => {
+    if (value !== "linkedin" && value !== "google") return;
+    setBooleanMode(value);
+    setQuery((current) => convertBooleanMode(current, value));
+  };
   const [locations, setLocations] = useState<string[]>([]);
   const [competitive, setCompetitive] = useState<string[]>([]);
   const [education, setEducation] = useState<string[]>([]);
@@ -337,7 +345,7 @@ function SourcePro() {
   const restoreHistory = (item: string) => {
     prevOperatorsRef.current = "";
     prevGroupsRef.current = [];
-    setQuery(item);
+    setQuery(convertBooleanMode(item, booleanMode));
     setLocations([]);
     setCompetitive([]);
     setEducation([]);
@@ -376,22 +384,22 @@ function SourcePro() {
     prevExpRef.current = nextExp;
 
     setQuery((q) => {
-      let base = q;
+      let base = convertBooleanMode(q, "linkedin");
       if (prevOp && base.startsWith(prevOp)) base = base.slice(prevOp.length).trim();
       for (const g of prevGroups) base = removeSegment(base, g);
-      for (const s of prevExp) base = removeSegment(base, s);
+      for (const s of prevExp) base = removeSegment(base, convertBooleanMode(s, "linkedin"));
       if (opPrefix) base = `${opPrefix} ${base}`;
       const core = [base.trim(), ...nextGroups].filter(Boolean).join(" AND ");
-      return [core, ...nextExp].filter(Boolean).join(" ");
+      return convertBooleanMode([core, ...nextExp].filter(Boolean).join(" "), booleanMode);
     });
-  }, [googleOperators, locations, competitive, education, experienceSyntax, productCompany]);
+  }, [googleOperators, locations, competitive, education, experienceSyntax, productCompany, booleanMode]);
 
   const opPrefix = googleOperators.join(" ");
   const expSuffix = experienceSyntax.join(" ");
   const composed = useMemo(() => {
-    let base = query;
+    let base = convertBooleanMode(query, "linkedin");
     if (opPrefix && base.startsWith(opPrefix)) base = base.slice(opPrefix.length).trim();
-    for (const snip of experienceSyntax) base = removeSegment(base, snip);
+    for (const snip of experienceSyntax) base = removeSegment(base, convertBooleanMode(snip, "linkedin"));
     return base.trim();
   }, [query, opPrefix, experienceSyntax]);
 
@@ -414,7 +422,7 @@ function SourcePro() {
     () => appendSyntax(toNestedSearch(composed), expSuffix),
     [composed, expSuffix],
   );
-  const operatorCount = useMemo(() => countOperators(query), [query]);
+  const operatorCount = useMemo(() => countOperators(convertBooleanMode(query, "linkedin")), [query]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -583,9 +591,19 @@ function SourcePro() {
                     </button>
                   </div>
                 </div>
+                <div className="flex justify-start border-b border-border px-3 py-2">
+                  <ToggleGroup type="single" value={booleanMode} onValueChange={changeBooleanMode} aria-label="Boolean operator mode" variant="outline" size="sm" className="flex-wrap justify-start">
+                    <ToggleGroupItem value="linkedin" aria-label="LinkedIn" className="gap-2 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                      <Linkedin className="h-4 w-4" /> LinkedIn
+                    </ToggleGroupItem>
+                    <ToggleGroupItem value="google" aria-label="Google Operator" className="gap-2 data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+                      <Globe className="h-4 w-4" /> Google Operator
+                    </ToggleGroupItem>
+                  </ToggleGroup>
+                </div>
                 <textarea
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => setQuery(convertBooleanMode(e.target.value, booleanMode))}
                   spellCheck={false}
                   placeholder=""
                   className="font-notepad h-40 w-full resize-none bg-transparent p-4 text-base leading-relaxed outline-none sm:text-sm placeholder:text-muted-foreground/60"
