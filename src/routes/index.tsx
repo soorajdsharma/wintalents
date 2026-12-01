@@ -604,7 +604,6 @@ function SourcePro() {
                     selected={locations}
                     onToggle={(v) => toggle(locations, setLocations, v)}
                     onClear={() => setLocations([])}
-                    links={LOCATION_SEARCH_LINKS}
                   />
                   <div className="rounded-xl border border-border bg-card p-3">
                     <div className="mb-2 flex items-center justify-between">
